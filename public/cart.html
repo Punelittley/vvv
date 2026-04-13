@@ -194,7 +194,8 @@
                 const subtotal = numericPrice * (item.quantity || 1);
                 total += subtotal;
 
-                const idLit = JSON.stringify(String(item.id));
+                const itemId = String(item.id);
+                const safeItemId = itemId.replace(/"/g, '&quot;');
                 const imgFile = item.image || item.img || 'placeholder.png';
                 return `
                     <div class="cart-item">
@@ -204,12 +205,12 @@
                         <div class="cart-item-info">
                             <div class="cart-item-title">${item.title}</div>
                             <div class="cart-item-price">${numericPrice.toLocaleString()} ₽</div>
-                            <a href="#" class="remove-btn" onclick="utils.removeFromCart(${idLit}); renderCart(); return false;">Удалить</a>
+                            <a href="#" class="remove-btn" data-action="remove" data-id="${safeItemId}">Удалить</a>
                         </div>
                         <div class="cart-item-controls">
-                            <button class="qty-btn" onclick="utils.updateQuantity(${idLit}, -1); renderCart()">−</button>
+                            <button class="qty-btn" data-action="decrease" data-id="${safeItemId}">−</button>
                             <span style="font-weight: 700; width: 20px; text-align: center;">${item.quantity || 1}</span>
-                            <button class="qty-btn" onclick="utils.updateQuantity(${idLit}, 1); renderCart()">+</button>
+                            <button class="qty-btn" data-action="increase" data-id="${safeItemId}">+</button>
                         </div>
                         <div style="width: 120px; text-align: right; font-weight: 700;">${subtotal.toLocaleString()} ₽</div>
                     </div>
@@ -293,7 +294,43 @@
             localStorage.removeItem('sm_cart');
             window.location.href = '/profile.html';
         }
-        document.addEventListener('DOMContentLoaded', renderCart);
+        function setupCartActions() {
+            const container = document.getElementById('cartContent');
+            if (!container || container.dataset.actionsBound === '1') return;
+            container.dataset.actionsBound = '1';
+
+            container.addEventListener('click', (event) => {
+                const target = event.target.closest('[data-action]');
+                if (!target) return;
+
+                event.preventDefault();
+                const action = target.dataset.action;
+                const id = target.dataset.id;
+                if (!id) return;
+
+                if (action === 'remove') {
+                    utils.removeFromCart(id);
+                    renderCart();
+                    return;
+                }
+
+                if (action === 'increase') {
+                    utils.updateQuantity(id, 1);
+                    renderCart();
+                    return;
+                }
+
+                if (action === 'decrease') {
+                    utils.updateQuantity(id, -1);
+                    renderCart();
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupCartActions();
+            renderCart();
+        });
 
     </script>
 </body>

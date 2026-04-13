@@ -19,7 +19,11 @@ const utils = {
 
     getCart() {
         const cart = localStorage.getItem('sm_cart');
-        return cart ? JSON.parse(cart) : [];
+        const parsed = cart ? JSON.parse(cart) : [];
+        return parsed.map(item => ({
+            ...item,
+            quantity: Math.max(1, Number(item.quantity) || 1)
+        }));
     },
 
     addToCart(product) {
@@ -31,7 +35,7 @@ const utils = {
         const existing = cart.find(item => String(item.id) === String(product.id));
 
         if (existing) {
-            existing.quantity = (existing.quantity || 1) + 1;
+            existing.quantity = Math.max(1, Number(existing.quantity) || 1) + 1;
         } else {
             cart.push({ ...product, quantity: 1 });
         }
@@ -53,7 +57,7 @@ const utils = {
         const cart = this.getCart();
         const item = cart.find(item => String(item.id) === String(id));
         if (item) {
-            item.quantity = Math.max(1, (item.quantity || 1) + delta);
+            item.quantity = Math.max(1, (Number(item.quantity) || 1) + delta);
             localStorage.setItem('sm_cart', JSON.stringify(cart));
             this.updateHeader();
         }
