@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="js/utils.js"></script>
+</head>
+<body style="background: #f4f7f9;">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="/" class="logo"><span>СТРОЙ</span><div class="logo-box">МИР</div></a>
+            <nav style="display: flex; gap: 20px;">
+                <a href="/index.html" class="nav-link">Каталог</a>
+                <a href="/services.html" class="nav-link">Услуги</a>
+                <a href="/scrap-metal.html" class="nav-link">Приём металла</a>
+                <a href="/reviews.html" class="nav-link">Отзывы</a>
+                <a href="/contacts.html" class="nav-link">Контакты</a>
+            </nav>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: right; line-height: 1.2;"></div>
+                <button class="btn-header">Корзина (0)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="reviews-page-inner">
+            <div class="reviews-page-head">
+                <div>
+                    <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--accent-navy); text-transform: uppercase;">Отзывы клиентов</h1>
+                    <p style="color: #666; margin-top: 10px;">Мы ценим обратную связь от каждого покупателя.</p>
+                </div>
+                <button type="button" class="btn-header" style="background: var(--primary-blue);" onclick="handleReviewClick()">ОСТАВИТЬ ОТЗЫВ</button>
+            </div>
+            <div id="reviewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2400; align-items: center; justify-content: center;" onclick="if(event.target===this)document.getElementById('reviewModal').style.display='none'">
+                <div style="background: #fff; padding: 40px; width: 100%; max-width: 500px; border-top: 4px solid var(--primary-blue); border-radius: 0; box-shadow: var(--shadow-md);" onclick="event.stopPropagation()">
+                    <h2 style="margin-bottom: 20px; font-weight: 800; text-transform: uppercase;">Написать отзыв</h2>
+                    <input type="text" id="revName" placeholder="Ваше имя (макс. 30 символов)" maxlength="30" style="width: 100%; padding: 15px; margin-bottom: 15px; border: 1px solid #ccc; outline: none; border-radius: 0;">
+                    <label style="display:block;font-weight:700;font-size:0.75rem;text-transform:uppercase;color:#666;margin-bottom:8px;">Ваша оценка</label>
+                    <div class="review-stars-input" id="revStarsBar"></div>
+                    <input type="hidden" id="revRating" value="5">
+                    <textarea id="revText" placeholder="Ваш отзыв (макс. 300 символов)" maxlength="300" style="width: 100%; height: 120px; padding: 15px; margin-bottom: 20px; border: 1px solid #ccc; outline: none; border-radius: 0; resize: none; font-family: inherit; font-size: 0.95rem;"></textarea>
+                    
+                    <div style="display: flex; gap: 15px;">
+                        <button type="button" onclick="submitReview()" class="btn-header" style="flex: 1; background: var(--primary-blue); font-size: 1rem;">ОТПРАВИТЬ</button>
+                        <button type="button" onclick="document.getElementById('reviewModal').style.display='none'" class="btn-header" style="background: #eee; color: #444; font-size: 1rem;">ОТМЕНА</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reviewsList" style="display: flex; flex-direction: column; gap: 25px;"></div>
+
+            <script>
+                function escapeHtml(s) {
+                    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                }
+
+                function buildStarBar() {
+                    const bar = document.getElementById('revStarsBar');
+                    if (!bar || bar.dataset.built) return;
+                    bar.dataset.built = '1';
+                    for (let i = 1; i <= 5; i++) {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'star-btn';
+                        b.textContent = '★';
+                        b.dataset.value = String(i);
+                        b.addEventListener('click', () => setReviewRating(i));
+                        bar.appendChild(b);
+                    }
+                }
+
+                function setReviewRating(n) {
+                    document.getElementById('revRating').value = String(n);
+                    const bar = document.getElementById('revStarsBar');
+                    if (!bar) return;
+                    bar.querySelectorAll('.star-btn').forEach((btn, idx) => {
+                        btn.classList.toggle('on', idx < n);
+                    });
+                }
+
+                function starsRowHtml(rating) {
+                    let n = parseInt(String(rating), 10);
+                    if (isNaN(n)) n = 5;
+                    n = Math.min(5, Math.max(1, n));
+                    let html = '';
+                    for (let i = 1; i <= 5; i++) {
+                        html += `<span class="star ${i > n ? 'off' : ''}" aria-hidden="true">★</span>`;
+                    }
+                    return `<div class="review-stars-row" aria-label="${n} из 5">${html}</div>`;
+                }
+
+                function handleReviewClick() {
+                    const user = utils.getUser();
+                    if (user) {
+                        buildStarBar();
+                        document.getElementById('revName').value = user.name || '';
+                        document.getElementById('revText').value = '';
+                        setReviewRating(5);
+                        document.getElementById('reviewModal').style.display = 'flex';
+                    } else {
+                        utils.showAuthModal('login');
+                    }
+                }
+
+                async function submitReview() {
+                    const name = document.getElementById('revName').value.trim();
+                    const text = document.getElementById('revText').value.trim();
+                    const rating = parseInt(document.getElementById('revRating').value, 10) || 5;
+                    if (!name || !text) {
+                        alert('Пожалуйста, заполните все поля.');
+                        return;
+                    }
+                    try {
+                        const res = await fetch('/api/reviews', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name, text, rating })
+                        });
+                        if (!res.ok) throw new Error();
+                        document.getElementById('reviewModal').style.display = 'none';
+                        await renderReviews();
+                    } catch (e) {
+                        alert('Не удалось отправить отзыв. Запустите сервер (node server.js).');
+                    }
+                }
+
+                async function renderReviews() {
+                    const list = document.getElementById('reviewsList');
+                    list.innerHTML = '<p style="color:#888;">Загрузка отзывов…</p>';
+                    try {
+                        const res = await fetch('/api/reviews');
+                        const combined = res.ok ? await res.json() : [];
+                        if (!combined.length) {
+                            list.innerHTML = '<p style="color:#888;">Отзывов пока нет.</p>';
+                            return;
+                        }
+                        list.innerHTML = combined.map(r => `
+                        <div style="background: #fff; border: 1px solid #eee; padding: 30px; border-left: 4px solid var(--primary-blue); box-shadow: var(--shadow-sm); border-radius: 0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                                <strong style="font-size: 1.1rem; text-transform: uppercase;">${escapeHtml(r.name)}</strong>
+                                <span style="color: #888; font-size: 0.9rem;">${escapeHtml(r.date)}</span>
+                            </div>
+                            ${starsRowHtml(r.rating)}
+                            <p style="color: #444; line-height: 1.5;">${escapeHtml(r.text)}</p>
+                        </div>
+                    `).join('');
+                    } catch (e) {
+                        list.innerHTML = '<p style="color:#c62828;">Ошибка загрузки отзывов.</p>';
+                    }
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    buildStarBar();
+                    setReviewRating(5);
+                    renderReviews();
+                });
+            </script>
+        </div>
+    </main>
+
+            <footer class="footer">
+        <div class="container">
+            <div class="footer-grid" style="text-align: center; justify-items: center;">
+                <div class="footer-col">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="/index.html">Каталог</a></li>
+                        <li><a href="/services.html">Услуги</a></li>
+                        <li><a href="/scrap-metal.html">Приём металла</a></li>
+                        <li><a href="/reviews.html">Отзывы</a></li>
+                        <li><a href="/contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Режим работы</h4>
+                    <p>С 09:00 до 17:00 — Будни</p>
+                    <p>Воскресенье, суббота — выходной</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <p>8 (35347) 2-15-69 — магазин</p>
+                    <p>8 (35347) 2-28-69 — отдел продаж</p>
+                    <p><a href="https://vk.ru/batytin56" target="_blank" rel="noopener">Группа ВКонтакте</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

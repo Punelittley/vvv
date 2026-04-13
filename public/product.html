@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="js/utils.js"></script>
+</head>
+<body style="background: #f4f7f9;">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="/" class="logo"><span>СТРОЙ</span><div class="logo-box">МИР</div></a>
+            <nav style="display: flex; gap: 20px;">
+                <a href="/index.html" class="nav-link">Каталог</a>
+                <a href="/services.html" class="nav-link">Услуги</a>
+                <a href="/scrap-metal.html" class="nav-link">Приём металла</a>
+                <a href="/reviews.html" class="nav-link">Отзывы</a>
+                <a href="/contacts.html" class="nav-link">Контакты</a>
+            </nav>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: right; line-height: 1.2;"></div>
+                <button class="btn-header">Корзина (0)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="main-layout detail-split" style="margin-top: 40px;">
+            
+            <div style="flex: 1; background: #fff; padding: 40px; border: 1px solid #eee; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; border-radius: 0;">
+                <div id="productImgContainer" style="width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: #f8f9fa;">
+                    <img id="productImg" src="" alt="Товар" style="width: 60%; height: 60%; object-fit: contain;">
+                </div>
+            </div>
+
+            <div style="flex: 0.8; display: flex; flex-direction: column; gap: 30px;">
+                <div>
+                    <h1 id="productTitle" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-navy); text-transform: uppercase; line-height: 1.1; margin-bottom: 10px;">Загрузка...</h1>
+                    <p id="productArt" style="color: #666; font-size: 1rem;">Артикул: ---</p>
+                </div>
+                
+                <div style="padding: 30px; background: #fff; border: 2px solid var(--primary-blue); box-shadow: var(--shadow-sm);">
+                    <div style="display: flex; align-items: baseline; gap: 15px; margin-bottom: 25px;">
+                        <div id="productPrice" style="font-size: 2.5rem; font-weight: 800; color: var(--primary-blue);">--- ₽</div>
+                    </div>
+                    
+                    <button class="btn-add-cart" id="btnAddToCart" style="width: 100%; height: 60px; font-size: 1.1rem; text-transform: uppercase;">
+                        ДОБАВИТЬ В КОРЗИНУ
+                    </button>
+
+                    <p style="font-size: 0.9rem; color: #27ae60; font-weight: 700; margin-top: 15px; text-transform: uppercase;">В наличии на складе</p>
+                </div>
+
+                <div id="productDesc" style="color: #444; line-height: 1.6; font-size: 1rem;">
+                    <p>Надежные строительные материалы напрямую от производителя. Обеспечивает долговечность и качество ваших строительных проектов. Проверено профессионалами.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+            <footer class="footer">
+        <div class="container">
+            <div class="footer-grid" style="text-align: center; justify-items: center;">
+                <div class="footer-col">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="/index.html">Каталог</a></li>
+                        <li><a href="/services.html">Услуги</a></li>
+                        <li><a href="/scrap-metal.html">Приём металла</a></li>
+                        <li><a href="/reviews.html">Отзывы</a></li>
+                        <li><a href="/contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Режим работы</h4>
+                    <p>С 09:00 до 17:00 — Будни</p>
+                    <p>Воскресенье, суббота — выходной</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <p>8 (35347) 2-15-69 — магазин</p>
+                    <p>8 (35347) 2-28-69 — отдел продаж</p>
+                    <p><a href="https://vk.ru/batytin56" target="_blank" rel="noopener">Группа ВКонтакте</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+
+            if (!id) {
+                document.getElementById('productTitle').innerText = 'Товар не найден';
+                return;
+            }
+
+            fetch('/api/projects')
+                .then(res => res.json())
+                .then(data => {
+                    const product = data.find(p => p.id == id);
+                    if (product) {
+                        document.title = product.title.toUpperCase() + ' | Строй Мир';
+                        document.getElementById('productTitle').innerText = product.title.toUpperCase();
+                        document.getElementById('productArt').innerText = 'Артикул: SM-' + (1000 + product.id);
+                        document.getElementById('productPrice').innerText = product.price;
+                        
+                        const img = document.getElementById('productImg');
+                        img.src = 'img/' + product.image;
+                        img.onerror = () => { img.src = 'https://placehold.co/400?text=No+Image'; };
+
+                        document.getElementById('btnAddToCart').onclick = () => {
+                            utils.addToCart({
+                                id: product.id,
+                                title: product.title,
+                                price: parseInt(product.price.replace(/[^0-9]/g, '')),
+                                image: product.image
+                            });
+                        };
+                    } else {
+                        document.getElementById('productTitle').innerText = 'Товар не найден';
+                    }
+                })
+                .catch(err => console.error(err));
+        });
+    </script>
+</body>
+</html>

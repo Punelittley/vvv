@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="js/utils.js"></script>
+    <style>
+        body { background: #f8f9fa; }
+        .auth-container {
+            min-height: calc(100vh - 200px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .auth-card {
+            background: #fff;
+            width: 100%;
+            max-width: 440px;
+            padding: 50px;
+            border-radius: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--accent-navy);
+        }
+        .auth-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #002147;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .auth-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 0.95rem;
+        }
+        .form-group { margin-bottom: 25px; }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #333;
+        }
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            font-family: inherit;
+            outline: none;
+        }
+        .form-input:focus { border-color: #002147; }
+        .btn-auth {
+            width: 100%;
+            padding: 16px;
+            background: #002147;
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-auth:hover { background: #003a7a; }
+        .auth-footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+        .auth-footer a { color: #ff6b00; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="/" class="logo"><span>СТРОЙ</span><div class="logo-box">МИР</div></a>
+            
+            <nav style="display: flex; gap: 20px;">
+                <a href="/index.html" class="nav-link">Каталог</a>
+                <a href="/services.html" class="nav-link">Услуги</a>
+                <a href="/scrap-metal.html" class="nav-link">Приём металла</a>
+                <a href="/reviews.html" class="nav-link">Отзывы</a>
+                <a href="/contacts.html" class="nav-link">Контакты</a>
+            </nav>
+
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: right; line-height: 1.2;">
+                    <a href="/login.html"><strong>Войти</strong></a>
+                </div>
+                <button class="btn-header">Корзина (0)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-container">
+        <div class="auth-card">
+            <h1 class="auth-title">Вход в аккаунт</h1>
+            <p class="auth-subtitle">Добро пожаловать в профессиональный сервис</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email или Телефон</label>
+                    <input type="text" class="form-input" placeholder="example@mail.ru" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" class="form-input" placeholder="••••••••" required>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; font-size: 0.85rem;">
+                    <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox"> Запомнить меня
+                    </label>
+                    <a href="#" style="color: #666;">Забыли пароль?</a>
+                </div>
+
+                <button type="submit" class="btn-auth">ВОЙТИ В КАБИНЕТ</button>
+            </form>
+
+            <div class="auth-footer">
+                Нет профиля? <a href="/register.html">Зарегистрироваться</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('loginForm').onsubmit = (e) => {
+            e.preventDefault();
+            const email = e.target.querySelector('input[type="text"]').value;
+            const name = email.split('@')[0] || 'Пользователь';
+            utils.login(name, email);
+            window.location.href = '/profile.html';
+        };
+    </script>
+
+            <footer class="footer">
+        <div class="container">
+            <div class="footer-grid" style="text-align: center; justify-items: center;">
+                <div class="footer-col">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="/index.html">Каталог</a></li>
+                        <li><a href="/services.html">Услуги</a></li>
+                        <li><a href="/scrap-metal.html">Приём металла</a></li>
+                        <li><a href="/reviews.html">Отзывы</a></li>
+                        <li><a href="/contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Режим работы</h4>
+                    <p>С 09:00 до 17:00 — Будни</p>
+                    <p>Воскресенье, суббота — выходной</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <p>8 (35347) 2-15-69 — магазин</p>
+                    <p>8 (35347) 2-28-69 — отдел продаж</p>
+                    <p><a href="https://vk.ru/batytin56" target="_blank" rel="noopener">Группа ВКонтакте</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="js/utils.js"></script>
+    <style>
+        .scrap-fields-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 600px) {
+            .scrap-fields-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scrap-field label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .scrap-field select,
+        .scrap-field input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+
+<body style="background: #f4f7f9;">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="/" class="logo"><span>СТРОЙ</span>
+                <div class="logo-box">МИР</div>
+            </a>
+            <nav style="display: flex; gap: 20px;">
+                <a href="/index.html" class="nav-link">Каталог</a>
+                <a href="/services.html" class="nav-link">Услуги</a>
+                <a href="/scrap-metal.html" class="nav-link">Приём металла</a>
+                <a href="/reviews.html" class="nav-link">Отзывы</a>
+                <a href="/contacts.html" class="nav-link">Контакты</a>
+            </nav>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: right; line-height: 1.2;"></div>
+                <button class="btn-header">Корзина (0)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="scrap-wrap">
+            <h1>Приём металла</h1>
+            <p style="color: #666;">Чёрный и цветной лом. Расчёт по актуальному прайсу пункта приёма.</p>
+
+            <div class="scrap-fields-grid">
+                <div class="scrap-field">
+                    <label for="metalType">Вид металла</label>
+                    <select id="metalType">
+                        <option value="black">Чёрный металл</option>
+                        <option value="colored">Цветной металл</option>
+                    </select>
+                </div>
+                <div class="scrap-field">
+                    <label for="metalKg">Масса, кг</label>
+                    <input type="number" id="metalKg" min="0" step="0.1" placeholder="Например: 120">
+                </div>
+            </div>
+
+            <div class="scrap-result-card">
+                <div class="scrap-result-head">Расчёт выплаты</div>
+                <div class="scrap-result-body">
+                    <div class="scrap-total-label">К выплате</div>
+                    <div class="scrap-total-value"><span id="metalTotal">0</span> ₽</div>
+                    <div class="scrap-rate-pills" id="metalPricePills">
+                        <span class="scrap-pill">Чёрный: <strong id="pillBlack">—</strong> ₽/кг</span>
+                        <span class="scrap-pill">Цветной: <strong id="pillColored">—</strong> ₽/кг</span>
+                    </div>
+                    <div class="scrap-save-wrap">
+                        <button type="button" class="btn-header" id="btnSaveScrap" onclick="saveScrapRecord()">Сохранить
+                            расчёт в профиль</button>
+                        <p class="scrap-hint">Нужна авторизация. После сохранения запись появится во вкладке «Приём
+                            металла» в личном кабинете.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid" style="text-align: center; justify-items: center;">
+                <div class="footer-col">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="/index.html">Каталог</a></li>
+                        <li><a href="/services.html">Услуги</a></li>
+                        <li><a href="/scrap-metal.html">Приём металла</a></li>
+                        <li><a href="/reviews.html">Отзывы</a></li>
+                        <li><a href="/contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Режим работы</h4>
+                    <p>С 09:00 до 17:00 — Будни</p>
+                    <p>Воскресенье, суббота — выходной</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <p>8 (35347) 2-15-69 — магазин</p>
+                    <p>8 (35347) 2-28-69 — отдел продаж</p>
+                    <p><a href="https://vk.ru/batytin56" target="_blank" rel="noopener">Группа ВКонтакте</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let prices = { black: 15, colored: 45 };
+
+        async function loadPrices() {
+            try {
+                const res = await fetch('/api/metal-prices');
+                prices = await res.json();
+                document.getElementById('pillBlack').textContent = String(prices.black);
+                document.getElementById('pillColored').textContent = String(prices.colored);
+                recalc();
+            } catch (e) {
+                document.getElementById('pillBlack').textContent = '?';
+                document.getElementById('pillColored').textContent = '?';
+                document.querySelector('.scrap-hint').textContent = 'Не удалось загрузить цены. Проверьте, что сервер запущен.';
+            }
+        }
+
+        function pricePerKg() {
+            return document.getElementById('metalType').value === 'colored' ? prices.colored : prices.black;
+        }
+
+        function recalc() {
+            const kg = parseFloat(document.getElementById('metalKg').value) || 0;
+            const p = pricePerKg();
+            const total = Math.round(kg * p * 100) / 100;
+            document.getElementById('metalTotal').innerText = total.toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        async function saveScrapRecord() {
+            const user = utils.getUser();
+            if (!user) {
+                utils.showAuthModal('login');
+                return;
+            }
+            const kg = parseFloat(document.getElementById('metalKg').value) || 0;
+            if (kg <= 0) {
+                alert('Укажите массу больше нуля.');
+                return;
+            }
+            const type = document.getElementById('metalType').value;
+            const p = pricePerKg();
+            const total = Math.round(kg * p * 100) / 100;
+            try {
+                const res = await fetch('/api/scrap-records', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_email: user.email,
+                        metal_type: type,
+                        kg,
+                        price_per_kg: p,
+                        total
+                    })
+                });
+                if (!res.ok) throw new Error();
+                alert('Запись сохранена. Откройте профиль → вкладка «Приём металла».');
+            } catch (e) {
+                alert('Ошибка сохранения. Проверьте, что сервер запущен.');
+            }
+        }
+
+        document.getElementById('metalType').addEventListener('change', recalc);
+        document.getElementById('metalKg').addEventListener('input', recalc);
+        document.addEventListener('DOMContentLoaded', loadPrices);
+    </script>
+</body>
+
+</html>

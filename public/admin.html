@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="js/utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        .admin-sidebar {
+            width: 280px;
+            background: #fff;
+            border: 1px solid #eee;
+            height: fit-content;
+        }
+
+        .admin-nav {
+            list-style: none;
+        }
+
+        .admin-nav a {
+            display: block;
+            padding: 15px 25px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #444;
+            border-left: 4px solid transparent;
+        }
+
+        .admin-nav a.active {
+            background: #f8f9fa;
+            color: var(--primary-blue);
+            border-left-color: var(--primary-blue);
+        }
+
+        .admin-nav a:hover {
+            background: #f4f7f9;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 30px;
+            border: 1px solid #eee;
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .stat-val {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-navy);
+            margin-top: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        .admin-table th {
+            background: #f8f9fa;
+            text-align: left;
+            padding: 15px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #666;
+            border-bottom: 2px solid #eee;
+        }
+
+        .admin-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95rem;
+        }
+
+        .badge-status {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .bg-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .bg-warning {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+    </style>
+</head>
+
+<body style="background: #f4f7f9;">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="/" class="logo"><span>СТРОЙ</span>
+                <div class="logo-box">МИР</div>
+            </a>
+            <nav style="display: flex; gap: 20px;">
+                <a href="/index.html" class="nav-link">Каталог</a>
+                <a href="/services.html" class="nav-link">Услуги</a>
+                <a href="/scrap-metal.html" class="nav-link">Приём металла</a>
+                <a href="/reviews.html" class="nav-link">Отзывы</a>
+                <a href="/contacts.html" class="nav-link">Контакты</a>
+            </nav>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: right; line-height: 1.2;"></div>
+                <button class="btn-header">Корзина (0)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container admin-main-flex">
+
+        <aside class="admin-sidebar">
+            <ul class="admin-nav">
+                <li><a href="#" class="active" onclick="showAdminTab('overview', this)">Обзор</a></li>
+                <li><a href="#" onclick="showAdminTab('orders', this)">Заказы</a></li>
+                <li><a href="#" onclick="showAdminTab('reviews', this)">Отзывы</a></li>
+                <li><a href="#" onclick="showAdminTab('metal', this)">Цены металла</a></li>
+                <li><a href="#" onclick="showAdminTab('users', this)">Пользователи</a></li>
+                <li><a href="#" onclick="showAdminTab('catalog', this)">Каталог</a></li>
+                <li><a href="#" onclick="showAdminTab('services', this)">Услуги</a></li>
+            </ul>
+        </aside>
+
+        <div style="flex: 1; background: #fff; border: 1px solid #eee; padding: 30px;">
+            <div id="tab-overview" class="admin-tab active">
+                <h2 style="margin-bottom: 25px; font-size: 1.4rem; text-transform: uppercase;">Статистика продаж</h2>
+                <p style="color:#666;margin-bottom:20px;">Сумма заказов по месяцам (заказы со статусом «Отменён» не учитываются).</p>
+                <div style="max-width:900px;margin-bottom:30px;">
+                    <canvas id="salesChartCanvas" height="120"></canvas>
+                </div>
+                <p id="overviewSalesHint" style="color:#888;font-size:0.9rem;"></p>
+            </div>
+
+            <div id="tab-orders" class="admin-tab" style="display: none;">
+                <h2 style="margin-bottom: 25px; font-size: 1.4rem; text-transform: uppercase;">Управление заказами</h2>
+                <div id="adminOrdersWrap" style="overflow-x:auto;">
+                    <p style="color:#888;">Загрузка…</p>
+                </div>
+            </div>
+
+            <div id="tab-reviews" class="admin-tab" style="display: none;">
+                <h2 style="margin-bottom: 25px; font-size: 1.4rem; text-transform: uppercase;">Отзывы</h2>
+                <p style="color:#666;margin-bottom:20px;">Редактирование и удаление сразу отражаются на странице отзывов.</p>
+                <div id="adminReviewsWrap"></div>
+            </div>
+
+            <div id="tab-metal" class="admin-tab" style="display: none;">
+                <h2 style="margin-bottom: 25px; font-size: 1.4rem; text-transform: uppercase;">Цены приёма металла</h2>
+                <p style="color:#666;margin-bottom:20px;">₽ за 1 кг для калькулятора на странице «Приём металла».</p>
+                <form id="formMetalPrices" style="max-width:400px;">
+                    <label style="display:block;margin-bottom:6px;font-weight:700;">Чёрный металл, ₽/кг</label>
+                    <input type="number" id="metalBlackInput" min="0" step="0.01" required style="width:100%;padding:10px;margin-bottom:16px;border:1px solid #ddd;">
+                    <label style="display:block;margin-bottom:6px;font-weight:700;">Цветной металл, ₽/кг</label>
+                    <input type="number" id="metalColoredInput" min="0" step="0.01" required style="width:100%;padding:10px;margin-bottom:20px;border:1px solid #ddd;">
+                    <button type="submit" class="btn-header" style="background:var(--primary-blue);width:100%;">Сохранить цены</button>
+                    <div id="msgMetal" style="margin-top:12px;color:#2e7d32;font-weight:700;display:none;">Сохранено</div>
+                </form>
+            </div>
+
+            <div id="tab-users" class="admin-tab" style="display: none;">
+                <h2 style="margin-bottom: 25px; font-size: 1.4rem; text-transform: uppercase;">Пользователи</h2>
+                <p style="color: #666;">В данном разделе появится список зарегистрированных клиентов.</p>
+            </div>
+
+            <div id="tab-catalog" class="admin-tab" style="display: none;">
+                <h2 style="margin-bottom: 25px; font-size: 1.4rem; text-transform: uppercase;">Управление товарами
+                    (Каталог)</h2>
+
+                <div style="background: #f8f9fa; padding: 20px; border: 1px solid #eee; margin-bottom: 30px;">
+                    <h3 style="margin-bottom: 15px; font-size: 1.1rem;">Список добавленных товаров</h3>
+                    <div id="catalogListAdmin" style="display: flex; flex-direction: column; gap: 10px;">
+                        <span style="color: #666;">Загрузка...</span>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 20px; font-size: 1.1rem; border-top: 2px solid #eee; padding-top: 20px;">
+                    Добавить новый товар</h3>
+                <form id="formCatalog" style="max-width: 500px;" enctype="multipart/form-data">
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">Название товара</label>
+                    <input type="text" name="title" required
+                        style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ddd;">
+
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">Категория (Код)</label>
+                    <select name="type" required
+                        style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ddd;">
+                        <option value="material">Пиломатериалы</option>
+                        <option value="tool">Электроинструмент</option>
+                        <option value="mix">Строительные смеси</option>
+                        <option value="fastener">Крепеж и метизы</option>
+                        <option value="paint">Лакокрасочные материалы</option>
+                        <option value="plumbing">Сантехника</option>
+                    </select>
+
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">Цена (строка, напр. "от 500
+                        ₽")</label>
+                    <input type="text" name="price" required
+                        style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ddd;">
+
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">Изображение товара</label>
+                    <input type="file" name="imageFile" accept="image/*" required
+                        style="width:100%; padding:10px; margin-bottom:20px; border:1px solid #ddd;">
+
+                    <button type="submit" class="btn-header"
+                        style="background: var(--primary-blue); font-size: 1rem; width: 100%;">СОХРАНИТЬ ТОВАР</button>
+                    <div id="msgCatalog"
+                        style="margin-top: 15px; font-size: 0.9rem; color: #2e7d32; font-weight: 700; display: none;">
+                        Товар успешно добавлен!</div>
+                </form>
+            </div>
+
+            <div id="tab-services" class="admin-tab" style="display: none;">
+                <h2 style="margin-bottom: 25px; font-size: 1.4rem; text-transform: uppercase;">Управление услугами</h2>
+
+                <div style="background: #f8f9fa; padding: 20px; border: 1px solid #eee; margin-bottom: 30px;">
+                    <h3 style="margin-bottom: 15px; font-size: 1.1rem;">Список добавленных услуг</h3>
+                    <div id="servicesListAdmin" style="display: flex; flex-direction: column; gap: 10px;">
+                        <span style="color: #666;">Загрузка...</span>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 20px; font-size: 1.1rem; border-top: 2px solid #eee; padding-top: 20px;">
+                    Добавить новую услугу</h3>
+                <form id="formServices" style="max-width: 500px;" enctype="multipart/form-data">
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">Название услуги</label>
+                    <input type="text" name="title" required
+                        style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ddd;">
+
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">URL-код услуги (англ., без
+                        пробелов)</label>
+                    <input type="text" name="type" required placeholder="например: delivery"
+                        style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ddd;">
+
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">Краткое описание</label>
+                    <textarea name="desc" required
+                        style="width:100%; height:80px; padding:10px; margin-bottom:15px; border:1px solid #ddd; resize:none;"></textarea>
+
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">Цена (строка, напр. "от 1000
+                        ₽")</label>
+                    <input type="text" name="price" required
+                        style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ddd;">
+
+                    <label style="display:block; margin-bottom:5px; font-weight:700;">Изображение (Иконка)</label>
+                    <input type="file" name="imageFile" accept="image/*" required
+                        style="width:100%; padding:10px; margin-bottom:20px; border:1px solid #ddd;">
+
+                    <button type="submit" class="btn-header"
+                        style="background: var(--primary-blue); font-size: 1rem; width: 100%;">СОХРАНИТЬ УСЛУГУ</button>
+                    <div id="msgService"
+                        style="margin-top: 15px; font-size: 0.9rem; color: #2e7d32; font-weight: 700; display: none;">
+                        Услуга успешно добавлена!</div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid" style="text-align: center; justify-items: center;">
+                <div class="footer-col">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="/index.html">Каталог</a></li>
+                        <li><a href="/services.html">Услуги</a></li>
+                        <li><a href="/scrap-metal.html">Приём металла</a></li>
+                        <li><a href="/reviews.html">Отзывы</a></li>
+                        <li><a href="/contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Режим работы</h4>
+                    <p>С 09:00 до 17:00 — Будни</p>
+                    <p>Воскресенье, суббота — выходной</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <p>8 (35347) 2-15-69 — магазин</p>
+                    <p>8 (35347) 2-28-69 — отдел продаж</p>
+                    <p><a href="https://vk.ru/batytin56" target="_blank" rel="noopener">Группа ВКонтакте</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const user = utils.getUser();
+        if (!user || user.email !== 'admin@gmail.com') {
+            window.location.href = '/';
+        }
+
+        utils.updateHeader();
+
+        let salesChart = null;
+
+        function showAdminTab(tabId, el) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.style.display = 'none');
+            document.getElementById('tab-' + tabId).style.display = 'block';
+
+            document.querySelectorAll('.admin-nav a').forEach(a => a.classList.remove('active'));
+            el.classList.add('active');
+
+            if (tabId === 'catalog') loadAdminCatalog();
+            if (tabId === 'services') loadAdminServices();
+            if (tabId === 'overview') loadSalesChart();
+            if (tabId === 'orders') loadAdminOrders();
+            if (tabId === 'reviews') loadAdminReviews();
+            if (tabId === 'metal') loadMetalForm();
+        }
+
+        function ymLabel(ym) {
+            if (!ym || ym.length < 7) return ym;
+            const months = ['', 'Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+            const y = ym.slice(0, 4);
+            const m = parseInt(ym.slice(5, 7), 10);
+            return (months[m] || ym) + ' ' + y;
+        }
+
+        async function loadSalesChart() {
+            const hint = document.getElementById('overviewSalesHint');
+            if (typeof Chart === 'undefined') {
+                hint.innerText = 'Не удалось загрузить библиотеку графиков (Chart.js).';
+                return;
+            }
+            try {
+                const res = await fetch('/api/stats/monthly-sales');
+                const rows = await res.json();
+                const labels = rows.map(r => ymLabel(r.ym));
+                const data = rows.map(r => Number(r.revenue) || 0);
+                const total = data.reduce((a, b) => a + b, 0);
+                hint.innerText = rows.length ? ('Всего за период на графике: ' + total.toLocaleString('ru-RU') + ' ₽') : 'Пока нет оформленных заказов для статистики.';
+                const ctx = document.getElementById('salesChartCanvas').getContext('2d');
+                if (salesChart) salesChart.destroy();
+                salesChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels.length ? labels : ['—'],
+                        datasets: [{
+                            label: 'Сумма заказов, ₽',
+                            data: data.length ? data : [0],
+                            backgroundColor: 'rgba(0, 160, 240, 0.55)',
+                            borderColor: 'rgba(0, 33, 71, 0.9)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            } catch (e) {
+                hint.innerText = 'Не удалось загрузить статистику.';
+            }
+        }
+
+        async function loadAdminOrders() {
+            const wrap = document.getElementById('adminOrdersWrap');
+            wrap.innerHTML = '<p style="color:#888;">Загрузка…</p>';
+            try {
+                const res = await fetch('/api/orders');
+                const orders = await res.json();
+                if (!orders.length) {
+                    wrap.innerHTML = '<p style="color:#888;">Заказов пока нет.</p>';
+                    return;
+                }
+                const opts = ['Новый', 'В обработке', 'Оплачен', 'Выполнен', 'Отменён'];
+                wrap.innerHTML = `
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Клиент</th>
+                                <th>Email</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Дата</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        ${orders.map(o => {
+                            const dt = o.created_at ? new Date(o.created_at).toLocaleString('ru-RU') : '';
+                            const optHtml = opts.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('');
+                            return `<tr>
+                                <td>#${o.id}</td>
+                                <td>${String(o.user_name || '—').replace(/</g, '&lt;')}</td>
+                                <td>${String(o.user_email || '').replace(/</g, '&lt;')}</td>
+                                <td>${Number(o.total).toLocaleString('ru-RU')} ₽</td>
+                                <td><select onchange="patchOrderStatus(${o.id}, this.value)" style="padding:6px;border:1px solid #ddd;">${optHtml}</select></td>
+                                <td style="font-size:0.85rem;color:#666;">${dt}</td>
+                                <td><button type="button" class="btn-header" style="background:#c62828;font-size:0.75rem;padding:6px 10px;" onclick="deleteOrder(${o.id})">Удалить</button></td>
+                            </tr>`;
+                        }).join('')}
+                        </tbody>
+                    </table>`;
+            } catch (e) {
+                wrap.innerHTML = '<p style="color:red;">Ошибка загрузки заказов.</p>';
+            }
+        }
+
+        async function patchOrderStatus(id, status) {
+            try {
+                const res = await fetch('/api/orders/' + id, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                if (!res.ok) throw new Error();
+            } catch (e) {
+                alert('Не удалось обновить статус');
+                loadAdminOrders();
+            }
+        }
+
+        async function deleteOrder(id) {
+            if (!confirm('Удалить заказ #' + id + ' безвозвратно?')) return;
+            try {
+                const res = await fetch('/api/orders/' + id, { method: 'DELETE' });
+                if (res.ok) loadAdminOrders();
+            } catch (e) { alert('Ошибка удаления'); }
+        }
+
+        function escapeAd(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+        }
+
+        async function loadAdminReviews() {
+            const wrap = document.getElementById('adminReviewsWrap');
+            wrap.innerHTML = '<p style="color:#888;">Загрузка…</p>';
+            try {
+                const res = await fetch('/api/reviews');
+                const list = await res.json();
+                if (!list.length) {
+                    wrap.innerHTML = '<p style="color:#888;">Отзывов нет.</p>';
+                    return;
+                }
+                wrap.innerHTML = list.map(r => `
+                    <div style="border:1px solid #eee;padding:20px;margin-bottom:16px;background:#fafafa;">
+                        <div style="font-size:0.85rem;color:#888;margin-bottom:8px;">#${r.id} · ${escapeAd(r.date)}</div>
+                        <label style="display:block;font-weight:700;font-size:0.8rem;margin-bottom:4px;">Имя</label>
+                        <input type="text" id="rev-name-${r.id}" value="${escapeAd(r.name)}" style="width:100%;max-width:500px;padding:8px;margin-bottom:10px;border:1px solid #ddd;">
+                        <label style="display:block;font-weight:700;font-size:0.8rem;margin-bottom:4px;">Текст</label>
+                        <textarea id="rev-text-${r.id}" style="width:100%;min-height:80px;padding:8px;margin-bottom:12px;border:1px solid #ddd;">${escapeAd(r.text)}</textarea>
+                        <label style="display:block;font-weight:700;font-size:0.8rem;margin-bottom:4px;">Оценка (1–5)</label>
+                        <select id="rev-rating-${r.id}" style="width:100%;max-width:120px;padding:8px;margin-bottom:12px;border:1px solid #ddd;">
+                            ${[1,2,3,4,5].map(v => `<option value="${v}" ${Number(r.rating||5)===v?'selected':''}>${v}</option>`).join('')}
+                        </select>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <button type="button" class="btn-header" style="background:var(--primary-blue);" onclick="saveReviewAdmin(${r.id})">Сохранить</button>
+                            <button type="button" class="btn-header" style="background:#c62828;" onclick="deleteReviewAdmin(${r.id})">Удалить</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                wrap.innerHTML = '<p style="color:red;">Ошибка загрузки.</p>';
+            }
+        }
+
+        async function saveReviewAdmin(id) {
+            const name = document.getElementById('rev-name-' + id).value.trim();
+            const text = document.getElementById('rev-text-' + id).value.trim();
+            const rating = parseInt(document.getElementById('rev-rating-' + id).value, 10) || 5;
+            if (!name || !text) { alert('Заполните поля'); return; }
+            try {
+                const res = await fetch('/api/reviews/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, text, rating })
+                });
+                if (!res.ok) throw new Error();
+                alert('Отзыв обновлён');
+                loadAdminReviews();
+            } catch (e) { alert('Ошибка сохранения'); }
+        }
+
+        async function deleteReviewAdmin(id) {
+            if (!confirm('Удалить отзыв?')) return;
+            try {
+                const res = await fetch('/api/reviews/' + id, { method: 'DELETE' });
+                if (res.ok) loadAdminReviews();
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        async function loadMetalForm() {
+            try {
+                const res = await fetch('/api/metal-prices');
+                const p = await res.json();
+                document.getElementById('metalBlackInput').value = p.black;
+                document.getElementById('metalColoredInput').value = p.colored;
+            } catch (e) { alert('Не удалось загрузить цены'); }
+        }
+
+        document.getElementById('formMetalPrices').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const black = parseFloat(document.getElementById('metalBlackInput').value);
+            const colored = parseFloat(document.getElementById('metalColoredInput').value);
+            try {
+                const res = await fetch('/api/metal-prices', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ black, colored })
+                });
+                if (!res.ok) throw new Error();
+                const msg = document.getElementById('msgMetal');
+                msg.style.display = 'block';
+                setTimeout(() => { msg.style.display = 'none'; }, 2500);
+            } catch (err) { alert('Ошибка сохранения'); }
+        });
+
+        loadSalesChart();
+
+        async function loadAdminCatalog() {
+            const list = document.getElementById('catalogListAdmin');
+            try {
+                const res = await fetch('/api/projects');
+                const p = await res.json();
+                if (p.length === 0) { list.innerHTML = 'Пусто'; return; }
+                list.innerHTML = p.map(item => `
+                    <div style="display:flex; justify-content:space-between; padding:10px; background:#fff; border:1px solid #eee;">
+                        <span><strong>#${item.id}</strong> ${item.title}</span>
+                        <button onclick="deleteItem('projects', ${item.id})" style="color:red; background:none; border:none; cursor:pointer;" class="btn-header">УДАЛИТЬ</button>
+                    </div>
+                `).join('');
+            } catch (e) { list.innerHTML = 'Ошибка загрузки'; }
+        }
+
+        async function loadAdminServices() {
+            const list = document.getElementById('servicesListAdmin');
+            try {
+                const res = await fetch('/api/services');
+                const s = await res.json();
+                if (s.length === 0) { list.innerHTML = 'Пусто'; return; }
+                list.innerHTML = s.map(item => `
+                    <div style="display:flex; justify-content:space-between; padding:10px; background:#fff; border:1px solid #eee;">
+                        <span><strong>#${item.id}</strong> ${item.title}</span>
+                        <button onclick="deleteItem('services', ${item.id})" style="color:red; background:none; border:none; cursor:pointer;" class="btn-header">УДАЛИТЬ</button>
+                    </div>
+                `).join('');
+            } catch (e) { list.innerHTML = 'Ошибка загрузки'; }
+        }
+
+        async function deleteItem(type, id) {
+            if (!confirm('Удалить эту запись безвозвратно?')) return;
+            try {
+                const res = await fetch('/api/' + type + '/' + id, { method: 'DELETE' });
+                if (res.ok) {
+                    if (type === 'projects') loadAdminCatalog();
+                    if (type === 'services') loadAdminServices();
+                }
+            } catch (e) { alert('Ошибка удаления'); }
+        }
+
+        document.getElementById('formCatalog').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            try {
+                const res = await fetch('/api/projects', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    const msg = document.getElementById('msgCatalog');
+                    msg.style.display = 'block';
+                    this.reset();
+                    loadAdminCatalog();
+                    setTimeout(() => msg.style.display = 'none', 3000);
+                } else {
+                    alert('Ошибка при сохранении товара.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Сетевая ошибка.');
+            }
+        });
+
+        document.getElementById('formServices').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            try {
+                const res = await fetch('/api/services', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    const msg = document.getElementById('msgService');
+                    msg.style.display = 'block';
+                    this.reset();
+                    loadAdminServices();
+                    setTimeout(() => msg.style.display = 'none', 3000);
+                } else {
+                    alert('Ошибка при сохранении услуги.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Сетевая ошибка.');
+            }
+        });
+    </script>
+</body>
+
+</html>

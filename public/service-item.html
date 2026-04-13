@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="js/utils.js"></script>
+</head>
+<body style="background: #f4f7f9;">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="/" class="logo"><span>СТРОЙ</span><div class="logo-box">МИР</div></a>
+            <nav style="display: flex; gap: 20px;">
+                <a href="/index.html" class="nav-link">Каталог</a>
+                <a href="/services.html" class="nav-link">Услуги</a>
+                <a href="/scrap-metal.html" class="nav-link">Приём металла</a>
+                <a href="/reviews.html" class="nav-link">Отзывы</a>
+                <a href="/contacts.html" class="nav-link">Контакты</a>
+            </nav>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: right; line-height: 1.2;"></div>
+                <button class="btn-header">Корзина (0)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="main-layout detail-split" style="margin-top: 40px;">
+            
+            <div style="flex: 1; background: #fff; padding: 40px; border: 1px solid #eee; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; border-radius: 0;">
+                <div id="serviceImgContainer" style="width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: #f8f9fa;">
+                    <img id="serviceImg" src="" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+            </div>
+
+            <div style="flex: 0.8; display: flex; flex-direction: column; gap: 30px;">
+                <div>
+                    <h1 id="serviceTitle" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-navy); text-transform: uppercase; line-height: 1.1; margin-bottom: 10px;">Загрузка...</h1>
+                    <p id="serviceSubtitle" style="color: #666; font-size: 1.1rem;">Профессиональный сервис для вашего удобства.</p>
+                </div>
+                
+                <div style="padding: 30px; background: #fff; border: 2px solid var(--primary-blue); box-shadow: var(--shadow-sm);">
+                    <div style="display: flex; align-items: baseline; gap: 15px; margin-bottom: 25px;">
+                        <div id="servicePrice" style="font-size: 2.5rem; font-weight: 800; color: var(--primary-blue);">--- ₽</div>
+                    </div>
+                    
+                    <button type="button" class="btn-add-cart" id="btnOrderService" style="width: 100%; height: 60px; font-size: 1.1rem; text-transform: uppercase;">
+                        ЗАКАЗАТЬ УСЛУГУ
+                    </button>
+
+                    <p style="font-size: 0.9rem; color: #27ae60; font-weight: 700; margin-top: 15px; text-transform: uppercase;">Выезд мастера в день обращения</p>
+                </div>
+
+                <div id="serviceDesc" style="color: #444; line-height: 1.6; font-size: 1rem;">
+                    <p>Мы гарантируем высокое качество выполнения работ и соблюдение оговоренных сроков. Наши специалисты имеют большой опыт в строительной сфере.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+            <footer class="footer">
+        <div class="container">
+            <div class="footer-grid" style="text-align: center; justify-items: center;">
+                <div class="footer-col">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="/index.html">Каталог</a></li>
+                        <li><a href="/services.html">Услуги</a></li>
+                        <li><a href="/scrap-metal.html">Приём металла</a></li>
+                        <li><a href="/reviews.html">Отзывы</a></li>
+                        <li><a href="/contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Режим работы</h4>
+                    <p>С 09:00 до 17:00 — Будни</p>
+                    <p>Воскресенье, суббота — выходной</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <p>8 (35347) 2-15-69 — магазин</p>
+                    <p>8 (35347) 2-28-69 — отдел продаж</p>
+                    <p><a href="https://vk.ru/batytin56" target="_blank" rel="noopener">Группа ВКонтакте</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const serviceId = urlParams.get('id');
+
+        function wireServiceButton(data) {
+            const btn = document.getElementById('btnOrderService');
+            const numericPrice = parseInt(String(data.price).replace(/[^\d]/g, ''), 10) || 0;
+            btn.onclick = function () {
+                utils.addToCart({
+                    id: 'svc-' + data.id,
+                    title: data.title,
+                    price: numericPrice,
+                    image: data.img,
+                    kind: 'service'
+                });
+            };
+        }
+
+        if (!serviceId) {
+            document.getElementById('serviceTitle').innerText = 'Услуга не найдена';
+        } else {
+            fetch('/api/services/' + serviceId)
+                .then(res => {
+                    if (!res.ok) throw new Error('Not found');
+                    return res.json();
+                })
+                .then(data => {
+                    const imgSrc = data.img.startsWith('http') ? data.img : 'img/' + data.img;
+                    document.getElementById('serviceTitle').innerText = data.title;
+                    document.getElementById('servicePrice').innerText = data.price;
+                    document.getElementById('serviceImg').src = imgSrc;
+                    document.getElementById('serviceImg').alt = data.title;
+                    if (data.desc) {
+                        document.getElementById('serviceDesc').innerHTML = '<p>' + data.desc + '</p>';
+                    }
+                    document.title = data.title + ' | Строй Мир';
+                    wireServiceButton(data);
+                })
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById('serviceTitle').innerText = 'Услуга не найдена';
+                });
+        }
+    </script>
+</body>
+</html>

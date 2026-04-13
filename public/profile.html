@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="js/utils.js"></script>
+    <style>
+        .profile-nav { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+        .profile-nav li { margin-bottom: 0; }
+        .profile-nav a { 
+            display: block; padding: 15px 25px; border-radius: 0;
+            font-weight: 700; font-size: 1rem; text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-left: 4px solid transparent;
+        }
+        .profile-nav a.active { 
+            background: #fff; 
+            color: var(--primary-blue); 
+            border-left-color: var(--primary-blue);
+            box-shadow: var(--shadow-sm);
+        }
+        .profile-nav a:not(.active):hover { background: #eee; }
+        
+        .btn-logout-sidebar {
+            margin-top: 40px;
+            width: 100%;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #ff4444;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        .btn-logout-sidebar:hover { background: #fee; border-color: #ff4444; }
+
+        .profile-section { display: none; }
+        .profile-section.active { display: block; }
+    </style>
+</head>
+<body class="page-profile">
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="/" class="logo"><span>СТРОЙ</span><div class="logo-box">МИР</div></a>
+            
+            <nav style="display: flex; gap: 20px;">
+                <a href="/index.html" class="nav-link">Каталог</a>
+                <a href="/services.html" class="nav-link">Услуги</a>
+                <a href="/scrap-metal.html" class="nav-link">Приём металла</a>
+                <a href="/reviews.html" class="nav-link">Отзывы</a>
+                <a href="/contacts.html" class="nav-link">Контакты</a>
+            </nav>
+
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: right; line-height: 1.2;"></div>
+                <button class="btn-header">Корзина (0)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-profile-main">
+        <div class="main-layout profile-page-layout" style="margin-top: 40px; align-items: flex-start;">
+            
+            <aside class="profile-aside-wrap" style="width: 280px;">
+                <ul class="profile-nav">
+                    <li><a href="#" onclick="showSection('data', this)" class="active">Мои данные</a></li>
+                    <li><a href="#" onclick="showSection('orders', this)">История заказов</a></li>
+                    <li><a href="#" onclick="showSection('scrap', this)">Приём металла</a></li>
+                </ul>
+                <button class="btn-logout-sidebar" onclick="utils.logout()">Выйти</button>
+            </aside>
+
+            <div style="flex: 1; background: #fff; border: 1px solid #eee; border-radius: 0; padding: 50px; box-shadow: var(--shadow-md);">
+                
+                <div id="section-data" class="profile-section active">
+                    <div class="profile-data-head">
+                        <h2 style="font-size: 1.8rem; text-transform: uppercase; letter-spacing: 1px;">Личные данные</h2>
+                        <button id="btnEditProfile" type="button" class="btn-header" style="background: transparent; color: var(--primary-blue); border: 2px solid var(--primary-blue); padding: 8px 20px; flex-shrink: 0;" onclick="toggleEditMode()">РЕДАКТИРОВАТЬ</button>
+                    </div>
+                    
+                    <div id="profileViewMode" style="max-width: 600px; display: flex; flex-direction: column; gap: 20px;">
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+                            <span style="font-weight: 700; color: #888; text-transform: uppercase; font-size: 0.85rem;">Имя</span>
+                            <span id="viewName" style="font-size: 1.1rem; color: #333;">—</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+                            <span style="font-weight: 700; color: #888; text-transform: uppercase; font-size: 0.85rem;">Email</span>
+                            <span id="viewEmail" style="font-size: 1.1rem; color: #333;">—</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+                            <span style="font-weight: 700; color: #888; text-transform: uppercase; font-size: 0.85rem;">Телефон</span>
+                            <span id="viewPhone" style="font-size: 1.1rem; color: #333;">—</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+                            <span style="font-weight: 700; color: #888; text-transform: uppercase; font-size: 0.85rem;">Пароль</span>
+                            <span style="font-size: 1.1rem; color: #333;">********</span>
+                        </div>
+                    </div>
+
+                    <form id="profileEditMode" style="max-width: 600px; display: none;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 25px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; color: #888;">Имя</label>
+                                <input type="text" id="profName" style="width: 100%; padding: 15px; border: 1px solid #ddd; outline: none;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; color: #888;">Email</label>
+                                <input type="email" id="profEmail" style="width: 100%; padding: 15px; border: 1px solid #ddd; outline: none; background: #f9f9f9;" disabled>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; color: #888;">Телефон</label>
+                                <input type="tel" id="profPhone" placeholder="+7 (___) ___-__-__" style="width: 100%; padding: 15px; border: 1px solid #ddd; outline: none;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; color: #888;">Новый пароль</label>
+                                <input type="password" id="profPassword" placeholder="Оставьте пустым, если не меняете" style="width: 100%; padding: 15px; border: 1px solid #ddd; outline: none;">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 20px;">
+                            <button type="button" onclick="saveProfile()" class="btn-add-cart" style="flex: 1; border-radius: 0;">Сохранить</button>
+                            <button type="button" onclick="toggleEditMode()" class="btn-header" style="background: #eee; color: #444; flex: 1; border-radius: 0;">Отмена</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="section-orders" class="profile-section">
+                    <h2 style="margin-bottom: 40px; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 1px;">История заказов</h2>
+                    
+                    <div id="ordersList" style="display: flex; flex-direction: column; gap: 20px;">
+                        <p style="color: #888; font-size: 1.1rem;">Загрузка…</p>
+                    </div>
+                </div>
+
+                <div id="section-scrap" class="profile-section">
+                    <h2 style="margin-bottom: 40px; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 1px;">Приём металла</h2>
+                    <p style="color: #666; margin-bottom: 24px;">Сохранённые расчёты с <a href="/scrap-metal.html">страницы приёма металла</a>.</p>
+                    <div id="scrapList" style="display: flex; flex-direction: column; gap: 16px;">
+                        <p style="color: #888;">Откройте вкладку — список загрузится автоматически.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid" style="text-align: center; justify-items: center;">
+                <div class="footer-col">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="/index.html">Каталог</a></li>
+                        <li><a href="/services.html">Услуги</a></li>
+                        <li><a href="/scrap-metal.html">Приём металла</a></li>
+                        <li><a href="/reviews.html">Отзывы</a></li>
+                        <li><a href="/contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Режим работы</h4>
+                    <p>С 09:00 до 17:00 — Будни</p>
+                    <p>Воскресенье, суббота — выходной</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <p>8 (35347) 2-15-69 — магазин</p>
+                    <p>8 (35347) 2-28-69 — отдел продаж</p>
+                    <p><a href="https://vk.ru/batytin56" target="_blank" rel="noopener">Группа ВКонтакте</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function showSection(id, el) {
+            document.querySelectorAll('.profile-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.profile-nav a').forEach(a => a.classList.remove('active'));
+            
+            document.getElementById('section-' + id).classList.add('active');
+            el.classList.add('active');
+            if (id === 'orders') renderOrders();
+            if (id === 'scrap') renderScrap();
+            return false;
+        }
+
+        const user = utils.getUser();
+        let isEditMode = false;
+
+        function renderProfileData() {
+            if (!user) return;
+            
+            document.getElementById('viewName').innerText = user.name || '—';
+            document.getElementById('viewEmail').innerText = user.email || '—';
+            document.getElementById('viewPhone').innerText = user.phone || '—';
+
+            document.getElementById('profName').value = user.name || '';
+            document.getElementById('profEmail').value = user.email || '';
+            document.getElementById('profPhone').value = user.phone || '';
+            document.getElementById('profPassword').value = '';
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            if(isEditMode) {
+                document.getElementById('profileViewMode').style.display = 'none';
+                document.getElementById('profileEditMode').style.display = 'block';
+                document.getElementById('btnEditProfile').style.display = 'none';
+                renderProfileData(); // Reset form to current values
+            } else {
+                document.getElementById('profileViewMode').style.display = 'flex';
+                document.getElementById('profileEditMode').style.display = 'none';
+                document.getElementById('btnEditProfile').style.display = 'inline-block';
+            }
+        }
+
+        function saveProfile() {
+            if(!user) return;
+            const newName = document.getElementById('profName').value.trim();
+            const newPhone = document.getElementById('profPhone').value.trim();
+            const newPassword = document.getElementById('profPassword').value;
+
+            if(!newName) {
+                alert('Имя не может быть пустым');
+                return;
+            }
+
+            user.name = newName;
+            user.phone = newPhone;
+            if(newPassword) {
+                user.password = newPassword; 
+            }
+
+            localStorage.setItem('sm_user', JSON.stringify(user));
+            
+            const dbRef = JSON.parse(localStorage.getItem('sm_users_db') || '[]');
+            const dbUserIndex = dbRef.findIndex(u => u.email === user.email);
+            if(dbUserIndex > -1) {
+                dbRef[dbUserIndex].name = user.name;
+                dbRef[dbUserIndex].phone = user.phone;
+                if(newPassword) dbRef[dbUserIndex].password = user.password;
+                localStorage.setItem('sm_users_db', JSON.stringify(dbRef));
+            }
+
+            alert('Профиль успешно обновлен!');
+            renderProfileData();
+            toggleEditMode();
+            utils.updateHeader();
+        }
+
+        function orderStatusStyle(status) {
+            if (status === 'Оплачен' || status === 'Выполнен') return 'background:#e8f5e9;color:#2e7d32;';
+            if (status === 'Отменён') return 'background:#ffebee;color:#c62828;';
+            if (status === 'В обработке') return 'background:#e3f2fd;color:#1565c0;';
+            return 'background:#fff3e0;color:#ef6c00;';
+        }
+
+        async function renderOrders() {
+            const list = document.getElementById('ordersList');
+            if (!user) return;
+            list.innerHTML = '<p style="color: #888;">Загрузка…</p>';
+            let orders = [];
+            try {
+                const res = await fetch('/api/orders?email=' + encodeURIComponent(user.email));
+                if (res.ok) orders = await res.json();
+            } catch (e) {
+                list.innerHTML = '<p style="color: #c62828;">Не удалось загрузить заказы. Запустите сервер.</p>';
+                return;
+            }
+
+            if (!orders.length) {
+                list.innerHTML = '<p style="color: #888; font-size: 1.1rem;">У вас пока нет заказов.</p>';
+                return;
+            }
+
+            list.innerHTML = orders.map(order => {
+                const items = order.items || [];
+                const itemsHtml = items.map(item =>
+                    `<div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0;">
+                        <span>${String(item.title || '').replace(/</g, '&lt;')}</span>
+                        <span style="color: #888;">${item.quantity || 1} шт.</span>
+                    </div>`
+                ).join('');
+                const dateStr = order.created_at
+                    ? new Date(order.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                    : '';
+                const st = order.status || 'Новый';
+                const badge = `<span style="padding: 4px 12px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; ${orderStatusStyle(st)}">${st}</span>`;
+
+                return `
+                    <div style="border: 1px solid #eee; padding: 25px; background: #fff;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                            <div>
+                                <span style="font-weight: 800; font-size: 1.1rem;">Заказ #${order.id}</span>
+                                <span style="color: #888; margin-left: 15px;">${dateStr}</span>
+                            </div>
+                            ${badge}
+                        </div>
+                        ${itemsHtml}
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 2px solid #eee;">
+                            <span style="font-weight: 700;">Итого:</span>
+                            <span style="font-weight: 800; font-size: 1.2rem; color: var(--primary-blue);">${Number(order.total).toLocaleString('ru-RU')} ₽</span>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #888;">Адрес: ${String(order.address || '').replace(/</g, '&lt;')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function renderScrap() {
+            const box = document.getElementById('scrapList');
+            if (!user) return;
+            box.innerHTML = '<p style="color: #888;">Загрузка…</p>';
+            let rows = [];
+            try {
+                const res = await fetch('/api/scrap-records?email=' + encodeURIComponent(user.email));
+                if (res.ok) rows = await res.json();
+            } catch (e) {
+                box.innerHTML = '<p style="color: #c62828;">Ошибка загрузки.</p>';
+                return;
+            }
+            if (!rows.length) {
+                box.innerHTML = '<p style="color: #888;">Пока нет сохранённых расчётов. Перейдите на страницу «Приём металла» и нажмите «Сохранить расчёт в профиль».</p>';
+                return;
+            }
+            box.innerHTML = rows.map(r => {
+                const label = r.metal_type === 'colored' ? 'Цветной металл' : 'Чёрный металл';
+                const when = r.created_at ? new Date(r.created_at).toLocaleString('ru-RU') : '';
+                return `<div style="border:1px solid #eee;padding:20px;background:#fff;">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+                        <strong>${label}</strong><span style="color:#888;font-size:0.9rem;">${when}</span>
+                    </div>
+                    <div style="color:#444;">${r.kg} кг × ${r.price_per_kg} ₽/кг = <strong style="color:var(--primary-blue);">${Number(r.total).toLocaleString('ru-RU')} ₽</strong></div>
+                </div>`;
+            }).join('');
+        }
+
+        // Initialize display
+        if (user) {
+            renderProfileData();
+            renderOrders();
+        }
+    </script>
+</body>
+</html>

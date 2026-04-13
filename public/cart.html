@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/main.css">
+    <script src="js/utils.js"></script>
+    <style>
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            margin: 40px 0 100px;
+        }
+
+        .cart-items {
+            background: #fff;
+            border-radius: 0;
+            border: 1px solid #dee2e6;
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-img {
+            width: 100px;
+            height: 100px;
+            background: #f8f9fa;
+            border-radius: 0;
+            margin-right: 20px;
+            overflow: hidden;
+        }
+
+        .cart-item-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            font-weight: 700;
+            color: var(--primary-navy);
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-left: 40px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn {
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .cart-summary {
+            background: #fff;
+            border-radius: 0;
+            border: 1px solid #dee2e6;
+            padding: 30px;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 80px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a href="/" class="logo"><span>СТРОЙ</span>
+                <div class="logo-box">МИР</div>
+            </a>
+
+            <nav style="display: flex; gap: 20px;">
+                <a href="/index.html" class="nav-link">Каталог</a>
+                <a href="/services.html" class="nav-link">Услуги</a>
+                <a href="/scrap-metal.html" class="nav-link">Приём металла</a>
+                <a href="/reviews.html" class="nav-link">Отзывы</a>
+                <a href="/contacts.html" class="nav-link">Контакты</a>
+            </nav>
+
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <div style="text-align: right; line-height: 1.2;">
+                </div>
+                <button class="btn-header">Корзина (0)</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 style="margin-top: 40px;">Ваша корзина</h1>
+
+        <div id="cartContent">
+            <p>Загрузка корзины...</p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid" style="text-align: center; justify-items: center;">
+                <div class="footer-col">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="/index.html">Каталог</a></li>
+                        <li><a href="/services.html">Услуги</a></li>
+                        <li><a href="/scrap-metal.html">Приём металла</a></li>
+                        <li><a href="/reviews.html">Отзывы</a></li>
+                        <li><a href="/contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Режим работы</h4>
+                    <p>С 09:00 до 17:00 — Будни</p>
+                    <p>Воскресенье, суббота — выходной</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Контакты</h4>
+                    <p>8 (35347) 2-15-69 — магазин</p>
+                    <p>8 (35347) 2-28-69 — отдел продаж</p>
+                    <p><a href="https://vk.ru/batytin56" target="_blank" rel="noopener">Группа ВКонтакте</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function renderCart() {
+            const cart = utils.getCart();
+            const container = document.getElementById('cartContent');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <h2>Ваша корзина пуста</h2>
+                        <p style="color: #666; margin-bottom: 30px;">Самое время добавить в неё что-нибудь полезное!</p>
+                        <a href="/" class="btn-header">Перейти в каталог</a>
+                    </div>
+                `;
+                return;
+            }
+
+            let total = 0;
+            const itemsHtml = cart.map(item => {
+                const priceStr = String(item.price);
+                const numericPrice = parseInt(priceStr.replace(/[^\d]/g, '')) || 0;
+                const subtotal = numericPrice * (item.quantity || 1);
+                total += subtotal;
+
+                const idLit = JSON.stringify(String(item.id));
+                const imgFile = item.image || item.img || 'placeholder.png';
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-img">
+                            <img src="img/${imgFile}" alt="${item.title.replace(/"/g, '&quot;')}" onerror="this.src='https://placehold.co/100?text=No+Image';">
+                        </div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.title}</div>
+                            <div class="cart-item-price">${numericPrice.toLocaleString()} ₽</div>
+                            <a href="#" class="remove-btn" onclick="utils.removeFromCart(${idLit}); renderCart(); return false;">Удалить</a>
+                        </div>
+                        <div class="cart-item-controls">
+                            <button class="qty-btn" onclick="utils.updateQuantity(${idLit}, -1); renderCart()">−</button>
+                            <span style="font-weight: 700; width: 20px; text-align: center;">${item.quantity || 1}</span>
+                            <button class="qty-btn" onclick="utils.updateQuantity(${idLit}, 1); renderCart()">+</button>
+                        </div>
+                        <div style="width: 120px; text-align: right; font-weight: 700;">${subtotal.toLocaleString()} ₽</div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="cart-layout">
+                    <div class="cart-items">
+                        ${itemsHtml}
+                    </div>
+                    <div class="cart-summary">
+                        <h3 style="margin-bottom: 20px;">Итого к оплате</h3>
+                        <div class="summary-row">
+                            <span>Товары (${cart.length})</span>
+                            <span>${total.toLocaleString()} ₽</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Доставка</span>
+                            <span style="color: #28a745;">Бесплатно</span>
+                        </div>
+                        <div style="border-top: 1px solid #eee; padding-top: 20px; margin-top: 20px;">
+                            <div class="summary-row" style="font-weight: 700; font-size: 1.3rem;">
+                                <span>Всего</span>
+                                <span>${total.toLocaleString()} ₽</span>
+                            </div>
+                        </div>
+
+                        <!-- Форма оформления -->
+                        <div style="margin-top: 25px;">
+                            <label style="display: block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; color: #666;">Адрес доставки</label>
+                            <textarea id="cartAddress" placeholder="Укажите город, улицу, дом..." style="width: 100%; height: 80px; padding: 12px; border: 1px solid #ddd; outline: none; border-radius: 0; font-family: inherit; font-size: 0.95rem; margin-bottom: 20px;"></textarea>
+                            <button class="btn-header" style="width: 100%; height: 50px; background: var(--primary-blue); font-size: 1rem;" onclick="processCheckout()">ОФОРМИТЬ ЗАКАЗ</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function processCheckout() {
+            const user = utils.getUser();
+            if (!user) return;
+
+            if (!user.phone || user.phone.trim() === '' || user.phone.includes('_')) {
+                alert('Пожалуйста, перейдите в раздел ПРОФИЛЬ и укажите ваш контактный телефон перед оформлением заказа.');
+                return;
+            }
+
+            const address = document.getElementById('cartAddress').value;
+            if (!address || address.trim() === '') {
+                alert('Пожалуйста, укажите адрес доставки.');
+                return;
+            }
+
+            const cart = utils.getCart();
+            const total = cart.reduce((sum, item) => {
+                const p = parseInt(String(item.price).replace(/[^\d]/g, '')) || 0;
+                return sum + p * (item.quantity || 1);
+            }, 0);
+
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_email: user.email,
+                        user_name: user.name || '',
+                        items: cart,
+                        total,
+                        address: address.trim(),
+                        status: 'Новый'
+                    })
+                });
+                if (!res.ok) throw new Error('order');
+            } catch (e) {
+                alert('Не удалось отправить заказ на сервер. Убедитесь, что приложение запущено (node server.js).');
+                return;
+            }
+
+            alert('Заказ успешно оформлен! Наш менеджер свяжется с вами по номеру ' + user.phone);
+            localStorage.removeItem('sm_cart');
+            window.location.href = '/profile.html';
+        }
+        document.addEventListener('DOMContentLoaded', renderCart);
+
+    </script>
+</body>
+
+</html>
